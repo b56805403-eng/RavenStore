@@ -1,0 +1,729 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RAVEN - قواعد الماوس الأفضل</title>
+    <style>
+        /* الخطوط الأساسية والألوان */
+        body {
+            font-family: 'Arial', sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: #000000; /* الخلفية سوداء */
+            color: #ffffff; /* النص الأساسي أبيض */
+            direction: rtl;
+            text-align: right;
+        }
+        
+        /* الألوان الذهبية */
+        :root {
+            --primary-color: #FFC300; /* لون أصفر ذهبي ساطع */
+            --secondary-color: #333333; /* لون رمادي داكن للمنتجات */
+            --text-color: #ffffff;
+        }
+        
+        /* === الشريط العلوي (Header) === */
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 5%;
+            background-color: #000000;
+            border-bottom: 2px solid var(--secondary-color);
+        }
+        .logo h1 {
+            font-size: 28px;
+            color: var(--primary-color);
+            margin: 0;
+            letter-spacing: 2px;
+            display: inline-block;
+        }
+        
+        /* شريط التنقل (Navigation) */
+        nav {
+            display: flex;
+            gap: 30px;
+            margin-right: auto;
+        }
+        nav a {
+            text-decoration: none;
+            color: var(--text-color);
+            font-size: 16px;
+            padding: 5px 0;
+            position: relative;
+            transition: color 0.3s;
+        }
+        nav a:hover, nav a.active {
+            color: var(--primary-color);
+        }
+        nav a.active::after {
+            content: '';
+            position: absolute;
+            bottom: -5px;
+            right: 0;
+            width: 100%;
+            height: 3px;
+            background-color: var(--primary-color);
+        }
+
+        /* أيقونات الرأس */
+        .header-icons {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+        .header-icons a {
+            text-decoration: none;
+            color: var(--text-color);
+            font-size: 20px;
+        }
+        .cart-icon-container {
+            position: relative;
+            display: inline-block;
+        }
+        .cart-count {
+            background-color: var(--primary-color);
+            color: #000;
+            padding: 2px 6px;
+            border-radius: 50%;
+            font-size: 12px;
+            position: absolute;
+            top: -10px;
+            right: -10px;
+            min-width: 10px;
+            text-align: center;
+        }
+
+        /* === الأقسام الرئيسية === */
+        .main-section {
+            display: none;
+            padding: 40px 5%;
+            min-height: 50vh;
+            text-align: right;
+        }
+        .main-section.active {
+            display: block;
+        }
+        
+        /* === قسم المنتجات (PRODUCTS) === */
+        .product-grid {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 30px;
+        }
+        .product-item {
+            background-color: #111111;
+            border: 1px solid var(--primary-color);
+            border-radius: 10px;
+            padding: 20px;
+            width: 300px; /* زيادة العرض قليلاً للتفاصيل */
+            text-align: right;
+            box-shadow: 0 4px 15px rgba(255, 195, 0, 0.1);
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+        .product-item:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 25px rgba(255, 195, 0, 0.2);
+        }
+        .product-image {
+            width: 100%;
+            height: 200px;
+            background-color: #000000;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        .product-image img {
+            width: 100%; 
+            height: 100%; 
+            object-fit: contain;
+            border-radius: 8px;
+        }
+        .product-details h3 {
+            color: var(--primary-color);
+            margin-bottom: 10px;
+        }
+        .product-details .description {
+            font-size: 14px;
+            color: #ccc;
+            margin-bottom: 10px;
+        }
+        .product-details .price {
+            font-size: 24px;
+            font-weight: bold;
+            color: var(--primary-color);
+            margin: 15px 0;
+        }
+        .product-details .specs {
+            font-size: 13px;
+            color: #999;
+            margin-bottom: 15px;
+        }
+        .currency {
+            font-size: 16px;
+            font-weight: normal;
+            margin-right: 5px;
+        }
+        .add-to-cart {
+            background-color: var(--primary-color);
+            color: #000000;
+            border: none;
+            padding: 10px 25px;
+            border-radius: 5px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background-color 0.3s;
+            width: 100%;
+        }
+        .add-to-cart:hover {
+            background-color: #FFD700;
+        }
+
+        /* === قسم السلة (CART) === */
+        #cart-section {
+            max-width: 900px;
+            margin: 0 auto;
+            padding-top: 20px;
+        }
+        .cart-items-header {
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr 1fr 0.5fr; /* اسم، سعر، كمية، إجمالي، حذف */
+            gap: 15px;
+            padding: 15px 10px;
+            border-bottom: 2px solid var(--primary-color);
+            font-weight: bold;
+            font-size: 16px;
+            margin-bottom: 10px;
+            text-align: center;
+        }
+        .cart-item {
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr 1fr 0.5fr;
+            gap: 15px;
+            align-items: center;
+            padding: 15px 10px;
+            border-bottom: 1px dashed #333;
+            text-align: center;
+        }
+        .cart-item-name {
+            text-align: right;
+            font-weight: bold;
+            color: #ccc;
+            font-size: 15px;
+        }
+        .quantity-controls button {
+            background: #222;
+            color: var(--primary-color);
+            border: 1px solid var(--primary-color);
+            padding: 5px 10px;
+            cursor: pointer;
+            border-radius: 3px;
+            font-weight: bold;
+        }
+        .quantity-controls span {
+            margin: 0 10px;
+        }
+        .remove-button {
+            background: none;
+            border: none;
+            color: #ff5555;
+            cursor: pointer;
+            font-size: 18px;
+            transition: color 0.2s;
+        }
+        .remove-button:hover {
+            color: #ff0000;
+        }
+        .cart-summary {
+            margin-top: 30px;
+            padding: 20px;
+            background-color: #111;
+            border: 1px solid var(--primary-color);
+            border-radius: 8px;
+            text-align: right;
+        }
+        .cart-summary div {
+            display: flex;
+            justify-content: space-between;
+            font-size: 20px;
+            margin-bottom: 10px;
+        }
+        .cart-summary .total {
+            color: var(--primary-color);
+            font-size: 24px;
+            font-weight: bold;
+            border-top: 1px solid #333;
+            padding-top: 15px;
+            margin-top: 10px;
+        }
+        .checkout-button {
+            width: 100%;
+            padding: 15px;
+            background-color: var(--primary-color);
+            color: #000;
+            border: none;
+            border-radius: 5px;
+            font-size: 20px;
+            cursor: pointer;
+            margin-top: 20px;
+            font-weight: bold;
+        }
+        .empty-cart-message {
+            text-align: center;
+            font-size: 20px;
+            padding: 50px;
+            color: #ccc;
+        }
+
+        /* === قسم الرئيسية (HOME) - لافتة الإعلان === */
+        #home-section {
+            padding: 0;
+        }
+        .hero-banner {
+            background-image: url('Screenshot_٢٠٢٥-١٠-٢٩-١٨-٣٠-٥٤-١٧٢_com.alibaba.intl.android.apps.poseidon.jpg'); /* استخدم إحدى الصور المرفقة كخلفية */
+            background-size: cover;
+            background-position: center;
+            height: 450px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 0 5%;
+            color: var(--text-color);
+            position: relative;
+        }
+        /* تظليل لزيادة وضوح النص */
+        .hero-banner::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.4); 
+        }
+        .hero-content {
+            z-index: 1; /* ليكون فوق التظليل */
+        }
+        .hero-content h2 {
+            font-size: 60px;
+            margin-bottom: 10px;
+            color: var(--primary-color);
+            letter-spacing: 5px;
+            text-shadow: 2px 2px 5px #000;
+        }
+        .hero-content p {
+            font-size: 24px;
+            margin-bottom: 30px;
+        }
+        .shop-button {
+            background-color: var(--primary-color);
+            color: #000;
+            text-decoration: none;
+            padding: 15px 40px;
+            border-radius: 5px;
+            font-weight: bold;
+            font-size: 18px;
+            transition: background-color 0.3s;
+        }
+        .shop-button:hover {
+            background-color: #FFD700;
+        }
+        .quick-links {
+            padding: 30px 5%;
+            text-align: center;
+            background-color: #0c0c0c;
+        }
+        .quick-links a {
+            color: var(--primary-color);
+            margin: 0 20px;
+            text-decoration: none;
+            font-size: 16px;
+            border-bottom: 1px dashed var(--primary-color);
+        }
+
+        /* === قسم من نحن/اتصل بنا === */
+        .info-content {
+            max-width: 600px;
+            margin: 50px auto;
+            text-align: center;
+            background-color: #111;
+            padding: 30px;
+            border-radius: 10px;
+            border: 1px solid var(--primary-color);
+        }
+        .info-content h2 {
+            color: var(--primary-color);
+            margin-bottom: 20px;
+        }
+        .info-content p {
+            font-size: 18px;
+            line-height: 1.6;
+        }
+        .info-content a {
+             color: var(--primary-color);
+             text-decoration: none;
+             font-weight: bold;
+        }
+        .qr-code {
+            margin-top: 20px;
+            text-align: center;
+        }
+        .qr-code img {
+            max-width: 150px; 
+            height: auto;
+            border: 5px solid white;
+            border-radius: 5px;
+        }
+
+        /* === الـ Footer === */
+        footer {
+            text-align: center;
+            padding: 20px;
+            background-color: #000000;
+            border-top: 2px solid var(--secondary-color);
+            font-size: 14px;
+            color: #888888;
+            margin-top: 40px;
+        }
+
+        /* === استجابة الموبايل (Responsive Design) === */
+        @media (max-width: 768px) {
+            header {
+                flex-direction: column;
+                padding: 15px 5%;
+            }
+            .logo h1 {
+                margin-bottom: 10px;
+            }
+            nav {
+                width: 100%;
+                justify-content: space-around;
+                margin: 10px 0;
+                gap: 15px;
+            }
+            .header-icons {
+                position: absolute;
+                top: 20px;
+                left: 5%;
+            }
+            .cart-count {
+                right: 0;
+                left: 10px;
+            }
+            .hero-banner {
+                height: 300px;
+            }
+            .hero-content h2 {
+                font-size: 40px;
+            }
+            .hero-content p {
+                font-size: 18px;
+            }
+            .shop-button {
+                padding: 10px 30px;
+                font-size: 16px;
+            }
+            /* ترتيب السلة في الموبايل */
+            .cart-items-header, .cart-item {
+                grid-template-columns: 1.5fr 1fr 1fr; /* إخفاء حقل سعر الوحدة والإجمالي لضغط المساحة */
+            }
+            .cart-items-header div:nth-child(2), .cart-items-header div:nth-child(4),
+            .cart-item div:nth-child(2), .cart-item div:nth-child(4) {
+                display: none;
+            }
+            .cart-item-name {
+                font-size: 14px;
+            }
+            .cart-summary {
+                padding: 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="logo">
+            <h1>RAVEN</h1>
+        </div>
+        
+        <nav>
+            <a href="#home" id="nav-home" onclick="showSection('home', this)">الرئيسية</a>
+            <a href="#products" id="nav-products" onclick="showSection('products', this)">المنتجات</a>
+            <a href="#about" id="nav-about" onclick="showSection('about', this)">من نحن</a>
+            <a href="#contact" id="nav-contact" onclick="showSection('contact', this)">اتصل بنا</a>
+        </nav>
+        
+        <div class="header-icons">
+            <a href="#search" title="بحث">🔍</a>
+            <span class="cart-icon-container">
+                <a href="#cart" id="nav-cart" onclick="showCart(this)" title="السلة">🛒</a>
+                <span class="cart-count" id="cart-count">0</span>
+            </span>
+        </div>
+    </header>
+
+    <div id="home-section" class="main-section active">
+        <div class="hero-banner">
+            <div class="hero-content">
+                <h2>RAVEN GAMING MOUSE PADS</h2>
+                <p>قوة، دقة، وأداء لا مثيل له. ارفع مستوى لعبك اليوم.</p>
+                <a href="#products" class="shop-button" onclick="showSection('products', document.getElementById('nav-products'))">تصفح المنتجات الآن</a>
+            </div>
+        </div>
+        <div class="quick-links">
+            <a href="#products" onclick="showSection('products', document.getElementById('nav-products'))">أحدث الإصدارات</a>
+            <a href="#products" onclick="showSection('products', document.getElementById('nav-products'))">المنتجات الأكثر مبيعاً</a>
+            <a href="#about" onclick="showSection('about', document.getElementById('nav-about'))">قصتنا</a>
+        </div>
+    </div>
+    
+    <div id="products-section" class="main-section">
+        <h2 style="text-align: center; margin-bottom: 30px; color: var(--primary-color);">🔥 قواعد الماوس المتميزة</h2>
+        <div class="product-grid">
+            
+            <div class="product-item">
+                <div class="product-image">
+                    <img src="mousepad_small.jpg" alt="قاعدة ماوس صغيرة P-10">
+                </div>
+                <div class="product-details">
+                    <h3>P-10 MOUSEPAD (الحجم الصغير)</h3>
+                    <p class="description">مثالية للألعاب الحساسة والمساحات المكتبية المحدودة. سطح منسوج لمرونة عالية.</p>
+                    <p class="specs">الأبعاد: 25cm x 30cm | السماكة: 4mm</p>
+                    <p class="price" data-price="5.000"><span class="currency">ر.ع.</span> 5.000</p>
+                    <button class="add-to-cart" onclick="addToCart({name: 'P-10 MOUSEPAD (الصغير)', price: 5.000, id: 1, image: 'mousepad_small.jpg'})">أضف إلى السلة</button>
+                </div>
+            </div>
+
+            <div class="product-item">
+                <div class="product-image">
+                    <img src="mousepad_medium.jpg" alt="قاعدة ماوس متوسطة P-50">
+                </div>
+                <div class="product-details">
+                    <h3>P-50 MOUSEPAD (الحجم المتوسط)</h3>
+                    <p class="description">التوازن المثالي بين السرعة والتحكم. مناسبة لمعظم إعدادات الألعاب الاحترافية.</p>
+                    <p class="specs">الأبعاد: 45cm x 40cm | السماكة: 4mm</p>
+                    <p class="price" data-price="7.000"><span class="currency">ر.ع.</span> 7.000</p>
+                    <button class="add-to-cart" onclick="addToCart({name: 'P-50 MOUSEPAD (المتوسط)', price: 7.000, id: 2, image: 'mousepad_medium.jpg'})">أضف إلى السلة</button>
+                </div>
+            </div>
+
+            <div class="product-item">
+                <div class="product-image">
+                    <img src="mousepad_large.jpg" alt="قاعدة ماوس كبيرة P-100">
+                </div>
+                <div class="product-details">
+                    <h3>P-100 MOUSEPAD (حجم المكتب)</h3>
+                    <p class="description">تغطي مساحة واسعة للوحة المفاتيح والماوس، مانعة للانزلاق تماماً ومقاومة للماء.</p>
+                    <p class="specs">الأبعاد: 90cm x 40cm | السماكة: 5mm</p>
+                    <p class="price" data-price="10.000"><span class="currency">ر.ع.</span> 10.000</p>
+                    <button class="add-to-cart" onclick="addToCart({name: 'P-100 MOUSEPAD (الكبير)', price: 10.000, id: 3, image: 'mousepad_large.jpg'})">أضف إلى السلة</button>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <div id="cart-section" class="main-section">
+        <h2 style="text-align: center; margin-bottom: 30px; color: var(--primary-color);">🛒 سلة مشترياتك</h2>
+
+        <div id="cart-items-container">
+            </div>
+        
+        <div id="cart-summary-container">
+            </div>
+        
+    </div>
+    
+    <div id="about-section" class="main-section">
+        <div class="info-content">
+            <h2>من نحن</h2>
+            <p>The best Omani brand for mouse pads 🇴🇲</p>
+            <p>تأسست RAVEN على شغف الأداء والدقة. نحن ملتزمون بتقديم أعلى جودة من قواعد الماوس المصممة خصيصاً للاعبين وعشاق الأداء العالي في سلطنة عمان، مع التركيز على مواد متينة ومقاومة للماء تضمن حركة ماوس سلسة ودقيقة.</p>
+        </div>
+    </div>
+
+    <div id="contact-section" class="main-section">
+        <div class="info-content">
+            <h2>اتصل بنا</h2>
+            <p>للاستفسارات وطلبات الشراء، يمكنك التواصل معنا عبر الرقم التالي:</p>
+            <p style="font-size: 24px;"><a href="tel:94959951">94959951</a></p>
+            
+            <div class="qr-code">
+                <p style="font-size: 16px; margin-bottom: 10px;">أو امسح الرمز للتواصل المباشر (انستجرام):</p>
+                <img src="xhji.5_qr.jpg" alt="رمز QR لحساب XHJI.5"> 
+            </div>
+            
+        </div>
+    </div>
+    
+    <footer>
+        <p>&copy; 2025 RAVEN. جميع الحقوق محفوظة.</p>
+    </footer>
+
+    <script>
+        // مصفوفة لتخزين المنتجات في السلة (الاسم، السعر، الكمية، ID)
+        let cartItems = [];
+        
+        // دالة لإضافة المنتج إلى السلة
+        function addToCart(product) {
+            const existingItem = cartItems.find(item => item.id === product.id);
+
+            if (existingItem) {
+                existingItem.quantity++;
+            } else {
+                cartItems.push({...product, quantity: 1});
+            }
+
+            updateCartCount();
+            // يمكن إزالة التنبيه إذا كان مزعجًا، والاكتفاء بتحديث العداد
+            // alert(product.name + ' تم إضافته إلى السلة بنجاح!');
+        }
+        
+        // دالة لتحديث عداد السلة في الرأس
+        function updateCartCount() {
+            const totalCount = cartItems.reduce((sum, item) => sum + item.quantity, 0);
+            document.getElementById('cart-count').textContent = totalCount;
+        }
+
+        // دالة لعرض صفحة السلة وتحديث محتوياتها
+        function showCart(element) {
+            // نستخدم showSection للتنقل. إذا كان النقر على الأيقونة وليس رابط في شريط التنقل، قد يكون العنصر فارغاً
+            if (element) {
+                 showSection('cart', element); 
+            } else {
+                // إذا تم استدعاؤها من أي مكان آخر، نستخدم رابط وهمي
+                showSection('cart', document.getElementById('nav-cart'));
+            }
+            renderCart(); // تحديث محتويات السلة
+        }
+        
+        // دالة لزيادة الكمية
+        function changeQuantity(id, change) {
+            const item = cartItems.find(i => i.id === id);
+            if (item) {
+                item.quantity += change;
+                if (item.quantity <= 0) {
+                    // إذا أصبحت الكمية صفر أو أقل، نحذف المنتج
+                    removeItem(id);
+                }
+                updateCartCount();
+                renderCart();
+            }
+        }
+        
+        // دالة لحذف المنتج
+        function removeItem(id) {
+            cartItems = cartItems.filter(item => item.id !== id);
+            updateCartCount();
+            renderCart();
+        }
+
+        // دالة لإنشاء عرض السلة داخل HTML
+        function renderCart() {
+            const container = document.getElementById('cart-items-container');
+            const summaryContainer = document.getElementById('cart-summary-container');
+            
+            let total = 0;
+            let subtotal = 0;
+            const shipping = 2.500; // قيمة الشحن الثابتة
+            
+            container.innerHTML = '';
+            summaryContainer.innerHTML = '';
+
+            if (cartItems.length === 0) {
+                container.innerHTML = '<div class="empty-cart-message">سلتك فارغة حالياً. أضف بعض المنتجات!</div>';
+                return; 
+            }
+            
+            // عرض رأس الجدول
+            container.innerHTML += `
+                <div class="cart-items-header">
+                    <div class="cart-item-name">المنتج</div>
+                    <div>سعر الوحدة (ر.ع.)</div>
+                    <div>الكمية</div>
+                    <div>الإجمالي (ر.ع.)</div>
+                    <div>حذف</div>
+                </div>
+            `;
+
+            // إضافة كل منتج في السلة
+            cartItems.forEach(item => {
+                const itemTotal = item.price * item.quantity;
+                subtotal += itemTotal;
+                
+                container.innerHTML += `
+                    <div class="cart-item">
+                        <div class="cart-item-name">${item.name}</div>
+                        <div>${item.price.toFixed(3)}</div>
+                        <div class="quantity-controls">
+                            <button onclick="changeQuantity(${item.id}, 1)">+</button>
+                            <span>${item.quantity}</span>
+                            <button onclick="changeQuantity(${item.id}, -1)">-</button>
+                        </div>
+                        <div>${itemTotal.toFixed(3)}</div>
+                        <div>
+                            <button class="remove-button" onclick="removeItem(${item.id})">🗑️</button>
+                        </div>
+                    </div>
+                `;
+            });
+
+            total = subtotal + shipping;
+
+            // عرض ملخص السلة
+            summaryContainer.innerHTML = `
+                <div class="cart-summary">
+                    <div>
+                        <span>المجموع الفرعي:</span>
+                        <span>${subtotal.toFixed(3)} ر.ع.</span>
+                    </div>
+                    <div>
+                        <span>الشحن (ثابت):</span>
+                        <span>${shipping.toFixed(3)} ر.ع.</span>
+                    </div>
+                    <div class="total">
+                        <span>الإجمالي الكلي:</span>
+                        <span>${total.toFixed(3)} ر.ع.</span>
+                    </div>
+                    <button class="checkout-button" onclick="alert('عملية الشراء غير مفعّلة في هذا التصميم التجريبي. الرقم للتواصل هو 94959951.')">إتمام عملية الشراء</button>
+                </div>
+            `;
+        }
+
+
+        // دالة التنقل الرئيسية بين الأقسام
+        function showSection(sectionId, element) {
+            // إخفاء جميع الأقسام
+            document.querySelectorAll('.main-section').forEach(section => {
+                section.classList.remove('active');
+            });
+            // إظهار القسم المطلوب
+            document.getElementById(sectionId + '-section').classList.add('active');
+
+            // إزالة حالة النشاط من جميع روابط التنقل (باستثناء أيقونة السلة)
+            document.querySelectorAll('nav a').forEach(a => {
+                a.classList.remove('active');
+            });
+            document.getElementById('nav-cart').classList.remove('active');
+
+            // إضافة حالة النشاط للرابط الذي تم النقر عليه
+            if(element) { 
+                 element.classList.add('active');
+            }
+        }
+        
+        // عند تحميل الصفحة (تفعيل الصفحة الرئيسية)
+        window.onload = function() {
+            document.getElementById('home-section').classList.add('active');
+            document.getElementById('nav-home').classList.add('active');
+        };
+    </script>
+</body>
+</html>
